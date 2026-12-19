@@ -1,0 +1,694 @@
+/* ============================================================
+   A Little Surprise for Smera — stylesheet
+   Palette: pastel pink, soft lavender, cream white, light blue,
+   warm beige. Romantic / cute / elegant / cinematic.
+   ============================================================ */
+
+:root {
+  --pink-50:  #fff5f8;
+  --pink-100: #fde8ef;
+  --pink-200: #fbd3e1;
+  --pink-300: #f7b3cb;
+  --pink-400: #ef8fb3;
+  --pink-500: #e36b98;
+  --pink-600: #c84f7d;
+
+  --lavender-200: #e7e0f7;
+  --lavender-400: #c5b6ea;
+
+  --blue-200: #dcebf7;
+  --blue-400: #a9cdea;
+
+  --cream: #fffaf3;
+  --beige: #f3e6d8;
+
+  --ink: #4a3b45;
+  --ink-soft: #7c6670;
+
+  --shadow-soft: 0 10px 30px rgba(196, 120, 150, 0.22);
+  --shadow-card: 0 18px 50px rgba(120, 70, 100, 0.25);
+
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --vh: 1vh; /* set by JS for mobile viewport correctness */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* each screen manages its own scroll if ever needed */
+  background: linear-gradient(160deg, var(--pink-100), var(--lavender-200) 55%, var(--blue-200));
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: calc(var(--vh, 1vh) * 100);
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 3px solid var(--pink-500);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   Screens — full-viewport steps, cross-faded
+   ------------------------------------------------------------ */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease;
+}
+.screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------
+   Ambient petals / hearts layer
+   ------------------------------------------------------------ */
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1200ms ease;
+}
+.petals.is-active { opacity: 1; }
+
+.petal {
+  position: absolute;
+  top: -40px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 2px 4px rgba(150, 90, 110, 0.2));
+}
+.petal svg { display: block; width: 100%; height: 100%; }
+
+@keyframes fall {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================================
+   STEP 0 — Start screen
+   ============================================================ */
+#start-screen {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,0.6), transparent 55%),
+    linear-gradient(160deg, var(--pink-100), var(--lavender-200) 55%, var(--blue-200));
+}
+
+.start-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2.6rem, 11vw, 4rem);
+  color: var(--pink-600);
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.8);
+}
+
+.start-petal-deco {
+  color: var(--pink-400);
+  margin: 10px 0 28px;
+  animation: sway 3.2s ease-in-out infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-6px) rotate(6deg); }
+}
+
+.tap-circle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--pink-200) 70%);
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(255,255,255,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.tap-heart {
+  color: var(--pink-500);
+  display: flex;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(255,255,255,0.6); }
+  50% { transform: scale(1.08); box-shadow: 0 14px 38px rgba(196,120,150,0.32), inset 0 0 0 1px rgba(255,255,255,0.6); }
+}
+
+.start-hint {
+  margin-top: 18px;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   STEP 1 — Film stage
+   ============================================================ */
+#film-stage { background: #1a1016; }
+
+.video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.bg-blur,
+.main-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Fills the whole screen, blurred, so a 16:9 clip never shows bars on a phone */
+.bg-blur {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(34px) brightness(0.75) saturate(1.15);
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* The real clip, shown whole and centered on top of the blurred fill */
+.main-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 40px rgba(0,0,0,0.35));
+}
+
+.skip-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  z-index: 5;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+}
+
+.film-progress {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.film-progress .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  transition: background 300ms ease, transform 300ms ease;
+}
+.film-progress .dot.is-done,
+.film-progress .dot.is-current {
+  background: var(--pink-300);
+  transform: scale(1.2);
+}
+
+/* ============================================================
+   STEP 3 — Clip 5 (the answer)
+   ============================================================ */
+#clip5-stage { background: #1a1016; }
+
+.clip5-ending {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: linear-gradient(to bottom, rgba(40,15,30,0.1), rgba(40,15,30,0.6));
+  opacity: 0;
+  transition: opacity 1100ms ease;
+}
+.clip5-ending.is-visible { opacity: 1; }
+.clip5-ending-deco {
+  color: #fff;
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+.clip5-ending-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.7rem, 7vw, 2.5rem);
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.4);
+  margin: 0;
+}
+.clip5-ending .btn-back {
+  background: rgba(255,255,255,0.9);
+  margin-top: 8px;
+}
+
+/* ============================================================
+   STEP 2 — Interactive scene
+   ============================================================ */
+#interactive-scene { overflow: hidden; }
+
+.scene-bg-blurred,
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  background-image: var(--frozen-frame);
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.scene-bg-blurred {
+  background-size: cover;
+  filter: blur(40px) brightness(0.8) saturate(1.1);
+  transform: scale(1.15);
+}
+.scene-bg {
+  background-size: contain;
+}
+.scene-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(40, 15, 30, 0.15) 0%,
+    rgba(40, 15, 30, 0.05) 35%,
+    rgba(40, 15, 30, 0.35) 100%
+  );
+}
+
+.step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 20px calc(env(safe-area-inset-bottom, 0px) + 40px);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 650ms ease, transform 650ms ease;
+  z-index: 10;
+}
+.step.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ---- 2a. Envelope ---- */
+.whisper {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  font-size: 1rem;
+  margin: 0 0 22px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.whisper.small {
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-style: normal;
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.envelope {
+  position: relative;
+  width: 220px;
+  height: 148px;
+  animation: float 3.6s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.envelope-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  width: 70%;
+  height: 16px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.3), transparent 70%);
+  transform: translateX(-50%);
+  border-radius: 50%;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #fff6f2, var(--pink-100) 60%, var(--pink-200));
+  box-shadow: var(--shadow-soft);
+}
+
+.envelope-letter-peek {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  height: 0;
+  background: var(--cream);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+  transition: height 650ms ease 250ms;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 76px;
+  background: linear-gradient(200deg, var(--pink-300), var(--pink-400));
+  clip-path: polygon(0 0, 100% 0, 50% 86%);
+  transform-origin: top center;
+  border-radius: 10px 10px 0 0;
+  transition: transform 650ms cubic-bezier(.4,.2,.2,1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, var(--pink-400), var(--pink-600));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(180, 70, 110, 0.5);
+  transition: transform 400ms ease, opacity 400ms ease;
+  z-index: 3;
+}
+
+.envelope-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 2px rgba(255, 210, 230, 0.9);
+  opacity: 0;
+  animation: sparkle 2.6s ease-in-out infinite;
+}
+.sp1 { top: -10px; left: 10%; animation-delay: 0s; }
+.sp2 { top: 20%; right: -8px; animation-delay: 0.8s; }
+.sp3 { bottom: -6px; left: 40%; animation-delay: 1.6s; }
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* Opening state */
+.envelope.is-open .envelope-flap {
+  transform: rotateX(180deg) translateY(-2px);
+}
+.envelope.is-open .envelope-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+.envelope.is-open .envelope-letter-peek {
+  height: 55%;
+}
+.envelope.is-open {
+  animation: none;
+}
+
+/* ---- 2b. Letter ---- */
+.letter-card {
+  width: min(92vw, 420px);
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.letter-card {
+  position: relative;
+}
+
+.letter-paper {
+  background: linear-gradient(180deg, var(--cream), #fff);
+  border-radius: 14px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  overflow-y: auto;
+  max-height: 58vh;
+  position: relative;
+}
+
+/* A soft fade at the bottom hints there's more to scroll to.
+   Sticky so it tracks the visible edge of the scroll area rather
+   than scrolling away with the text; only shown once typeset()
+   confirms the text actually overflows. */
+.letter-fade {
+  display: none;
+  position: sticky;
+  bottom: -1px;
+  margin-top: -36px;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 85%);
+  pointer-events: none;
+}
+.letter-paper.is-scrollable .letter-fade {
+  display: block;
+}
+.letter-paper::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--pink-200);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.letter-paper p {
+  margin: 0 0 0.85em;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: line-in 600ms ease forwards;
+}
+@keyframes line-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.letter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.letter-actions.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn {
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  box-shadow: 0 8px 20px rgba(120,70,100,0.18);
+}
+.btn:active { transform: scale(0.97); }
+.btn:hover { transform: translateY(-2px); }
+
+.btn-yes {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  padding: 16px 20px;
+  box-shadow: 0 8px 20px rgba(120,70,100,0.18), 0 0 0 rgba(255,140,180,0.45);
+  animation: yes-glow 2.6s ease-in-out infinite;
+}
+.btn-yes:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+.btn-yes .btn-label {
+  position: relative;
+  z-index: 1;
+}
+@keyframes yes-glow {
+  0%, 100% { box-shadow: 0 8px 20px rgba(120,70,100,0.18), 0 0 0 rgba(255,140,180,0.45); }
+  50% { box-shadow: 0 8px 24px rgba(120,70,100,0.22), 0 0 22px rgba(255,140,180,0.55); }
+}
+
+.btn-mini-heart {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: mini-heart-float 2.8s ease-in-out infinite;
+}
+.btn-mini-heart.mh1 { top: -8px; left: 18%; animation-delay: 0s; }
+.btn-mini-heart.mh2 { top: -10px; right: 22%; width: 11px; height: 11px; animation-delay: 0.9s; }
+.btn-mini-heart.mh3 { bottom: -7px; right: 12%; width: 10px; height: 10px; animation-delay: 1.7s; }
+@keyframes mini-heart-float {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+  100% { transform: translateY(-16px) scale(1.05); opacity: 0; }
+}
+
+.btn-back {
+  background: rgba(255,255,255,0.75);
+  color: var(--ink);
+  margin-top: 18px;
+  box-shadow: none;
+  font-weight: 500;
+}
+
+/* ---- 2c/d/e. Response cards ---- */
+.response-step { justify-content: center; }
+
+.response-card {
+  width: min(92vw, 420px);
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(6px);
+  border-radius: 18px;
+  padding: 32px 26px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.big-heart {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 10px;
+  color: var(--pink-500);
+  animation: heartbeat 1.4s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.18); }
+  40% { transform: scale(0.96); }
+  60% { transform: scale(1.1); }
+}
+
+.response-message {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.acceptance-reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 700ms ease, transform 700ms ease;
+}
+.acceptance-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.acceptance-placeholder {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--pink-50);
+  border: 1px dashed var(--pink-300);
+}
+.placeholder-icon { width: 22px; height: 22px; margin: 0 auto 8px; color: var(--pink-400); }
+.placeholder-text { margin: 0 0 4px; font-weight: 600; color: var(--ink); }
+.placeholder-sub { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------
+   Small screens — keep everything comfortably tappable
+   ------------------------------------------------------------ */
+@media (max-width: 360px) {
+  .envelope { width: 190px; height: 128px; }
+  .brand { font-size: 2.3rem; }
+}
+
+@media (min-width: 720px) {
+  .letter-card { width: 440px; }
+  .response-card { width: 460px; }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .petal, .tap-circle, .start-petal-deco, .envelope, .big-heart, .btn-yes, .btn-mini-heart, .clip5-ending-deco {
+    animation: none !important;
+  }
+  .screen, .step, .letter-actions, .acceptance-reveal, .clip5-ending { transition: opacity 300ms ease !important; }
+}
