@@ -32,28 +32,54 @@
     Petals.start();
   }
 
+  function beginStory() {
+    deactivateStep(startScreen);
+    activateStep(filmStage);
+    Sequencer.start();
+  }
+
+  // Once the whole epilogue has played through, "back" goes all the
+  // way to the start screen rather than just to the letter — so the
+  // envelope, the letter's reveal and the film itself all need to be
+  // put back the way they were the very first time.
+  function restartExperience() {
+    Petals.stop();
+    Clip5.reset();
+    deactivateStep(document.getElementById('clip5-stage'));
+    deactivateStep(document.getElementById('response-yes'));
+    deactivateStep(document.getElementById('letter-step'));
+    deactivateStep(interactiveScene);
+    deactivateStep(filmStage);
+
+    envelopeBtn.classList.remove('is-open');
+    envelopeBtn.disabled = false;
+    envelopeBtn.removeAttribute('aria-disabled');
+
+    const actionsEl = document.getElementById('letter-actions');
+    actionsEl.hidden = true;
+    actionsEl.classList.remove('is-visible');
+
+    activateStep(startScreen);
+  }
+
   Sequencer.init({
-    bgEl: document.getElementById('bg-blur'),
-    mainEl: document.getElementById('main-video'),
+    stageEl: filmStage,
     dots: Array.from(document.querySelectorAll('.film-progress .dot')),
     onEnd: goToInteractiveScene,
   });
 
   Letter.init({});
 
-  Responses.init();
+  Responses.init({ onRestart: restartExperience });
 
-  startBtn.addEventListener('click', () => {
-    deactivateStep(startScreen);
-    activateStep(filmStage);
-    Sequencer.start();
-  }, { once: true });
+  startBtn.addEventListener('click', beginStory);
 
   skipBtn.addEventListener('click', () => {
     Sequencer.skip();
   });
 
   envelopeBtn.addEventListener('click', () => {
+    if (envelopeBtn.disabled) return;
     Letter.openEnvelope({
       envelopeBtn,
       envelopeStep: document.getElementById('envelope-step'),
@@ -61,5 +87,5 @@
       paperEl: document.getElementById('letter-paper'),
       actionsEl: document.getElementById('letter-actions'),
     });
-  }, { once: true });
+  });
 })();

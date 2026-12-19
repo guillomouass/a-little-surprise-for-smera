@@ -1,25 +1,38 @@
 // ============================================================
 // The epilogue — clip 5 (the answer), then clips 6A-6C, played
-// back-to-back once Smera taps YES. Full-bleed like the main film:
-// a synced blurred background + contained foreground video, the
-// same hand-off technique as Sequencer, but with no skip control
-// (each clip must play through, uninterrupted) and a quiet ending
-// screen once the whole run has finished.
-//
-// Unlike Sequencer, this does not warm the next clip's HTTP cache
-// ahead of time: each clip already loads two copies of itself (the
-// contained foreground + the blurred background), and layering a
-// third concurrent fetch for the next clip on top of that was
-// measured to make every hand-off slower, not faster.
+// back-to-back once Smera taps YES. Same double-buffered hand-off
+// as Sequencer: two video layers (each a synced blurred background
+// + contained foreground pair) take turns in front, so switching
+// clips is an instant swap with no reload stutter. No skip control
+// — each clip must play through, uninterrupted — and a quiet
+// ending screen once the whole run has finished.
 // ============================================================
 
 const Clip5 = (() => {
-  let stage, bg, main, ending;
+  let stage, layers, ending;
+  let frontIndex = 0;
   let queue = [];
   let index = 0;
   let started = false;
 
-  function showStuckFallback() {
+  function backIndex() {
+    return frontIndex === 0 ? 1 : 0;
+  }
+
+  function preload(layer, url) {
+    layer.hasError = false;
+    if (!url) {
+      layer.main.removeAttribute('src');
+      layer.bg.removeAttribute('src');
+      return;
+    }
+    layer.main.src = url;
+    layer.bg.src = url;
+    layer.main.load();
+    layer.bg.load();
+  }
+
+  function showStuckFallback(layer) {
     if (stage.querySelector('.resume-btn')) return;
     const btn = document.createElement('button');
     btn.className = 'skip-btn resume-btn';
@@ -28,9 +41,26 @@ const Clip5 = (() => {
     btn.style.transform = 'translateX(-50%)';
     btn.textContent = 'Tap to continue ▶';
     btn.addEventListener('click', () => {
-      Promise.all([main.play(), bg.play()]).finally(() => btn.remove());
+      Promise.all([layer.main.play(), layer.bg.play()]).finally(() => btn.remove());
     });
     stage.appendChild(btn);
+  }
+
+  function playLayer(layer) {
+    const tryPlay = () => {
+      // On a repeat visit a layer may still hold a previous clip at
+      // its end point — rewind explicitly rather than relying on the
+      // fresh load to do it.
+      layer.main.currentTime = 0;
+      layer.bg.currentTime = 0;
+      Promise.all([layer.main.play(), layer.bg.play()]).catch(() => showStuckFallback(layer));
+    };
+
+    if (layer.main.readyState >= 2) {
+      tryPlay();
+    } else {
+      layer.main.addEventListener('loadeddata', tryPlay, { once: true });
+    }
   }
 
   function showEnding() {
@@ -38,39 +68,34 @@ const Clip5 = (() => {
     requestAnimationFrame(() => ending.classList.add('is-visible'));
   }
 
-  function loadClip(i) {
-    const url = queue[i];
-    if (!url) {
+  function advance() {
+    index += 1;
+    if (index >= queue.length) {
+      const last = layers[frontIndex];
+      last.main.pause();
+      last.bg.pause();
       showEnding();
       return;
     }
 
-    // On a repeat visit, the browser treats reassigning the same src
-    // as a no-op rather than a fresh load, so readyState and
-    // currentTime are left wherever last time's clip ended — force
-    // both back to the start explicitly rather than relying on the
-    // reload to do it.
-    main.src = url;
-    bg.src = url;
+    const newFrontIndex = backIndex();
+    const newFront = layers[newFrontIndex];
+    const oldFront = layers[frontIndex];
 
-    const tryPlay = () => {
-      main.currentTime = 0;
-      bg.currentTime = 0;
-      Promise.all([main.play(), bg.play()]).catch(showStuckFallback);
-    };
+    oldFront.wrap.classList.remove('is-front');
+    newFront.wrap.classList.add('is-front');
+    oldFront.main.pause();
+    oldFront.bg.pause();
 
-    if (main.readyState >= 2) {
-      tryPlay();
-    } else {
-      main.addEventListener('loadeddata', tryPlay, { once: true });
+    frontIndex = newFrontIndex;
+
+    if (newFront.hasError) {
+      advance();
+      return;
     }
 
-    main.onerror = () => advance();
-  }
-
-  function advance() {
-    index += 1;
-    loadClip(index);
+    playLayer(newFront);
+    preload(oldFront, queue[index + 1]);
   }
 
   function play(urls) {
@@ -78,17 +103,24 @@ const Clip5 = (() => {
     started = true;
     queue = urls;
     index = 0;
+    frontIndex = 0;
     ending.hidden = true;
     ending.classList.remove('is-visible');
-    loadClip(0);
+
+    layers.forEach((layer, i) => layer.wrap.classList.toggle('is-front', i === 0));
+    preload(layers[0], queue[0]);
+    playLayer(layers[0]);
+    preload(layers[1], queue[1]);
   }
 
   function reset() {
     started = false;
     queue = [];
     index = 0;
-    main.pause();
-    bg.pause();
+    layers.forEach((layer) => {
+      layer.main.pause();
+      layer.bg.pause();
+    });
     ending.hidden = true;
     ending.classList.remove('is-visible');
     const resumeBtn = stage.querySelector('.resume-btn');
@@ -97,16 +129,32 @@ const Clip5 = (() => {
 
   function init() {
     stage = document.getElementById('clip5-stage');
-    bg = document.getElementById('clip5-bg-blur');
-    main = document.getElementById('clip5-main-video');
     ending = document.getElementById('clip5-ending');
 
-    main.addEventListener('ended', advance);
-    // If the blurred copy ever drifts, nudge it back in sync.
-    main.addEventListener('timeupdate', () => {
-      if (Math.abs(bg.currentTime - main.currentTime) > 0.35) {
-        bg.currentTime = main.currentTime;
-      }
+    layers = Array.from(stage.querySelectorAll('.video-layer')).map((wrap) => ({
+      wrap,
+      bg: wrap.querySelector('.bg-blur'),
+      main: wrap.querySelector('.main-video'),
+      hasError: false,
+    }));
+
+    layers.forEach((layer) => {
+      layer.main.addEventListener('ended', () => {
+        if (layer === layers[frontIndex]) advance();
+      });
+      layer.main.addEventListener('error', () => {
+        if (layer === layers[frontIndex]) {
+          advance();
+        } else {
+          layer.hasError = true;
+        }
+      });
+      // If the blurred copy ever drifts, nudge it back in sync.
+      layer.main.addEventListener('timeupdate', () => {
+        if (Math.abs(layer.bg.currentTime - layer.main.currentTime) > 0.35) {
+          layer.bg.currentTime = layer.main.currentTime;
+        }
+      });
     });
   }
 

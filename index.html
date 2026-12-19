@@ -49,8 +49,14 @@
        ============================================================ -->
   <section id="film-stage" class="screen" aria-label="Story film" inert>
     <div class="video-wrap">
-      <video id="bg-blur" class="bg-blur" muted playsinline aria-hidden="true"></video>
-      <video id="main-video" class="main-video" playsinline></video>
+      <div class="video-layer is-front">
+        <video class="bg-blur" muted playsinline aria-hidden="true"></video>
+        <video class="main-video" playsinline></video>
+      </div>
+      <div class="video-layer">
+        <video class="bg-blur" muted playsinline aria-hidden="true"></video>
+        <video class="main-video" playsinline></video>
+      </div>
     </div>
     <button id="skip-btn" class="skip-btn" type="button" aria-label="Skip to the interactive scene">Skip ›</button>
     <div class="film-progress" id="film-progress" aria-hidden="true">
@@ -94,6 +100,9 @@
     <div id="letter-step" class="step" inert>
       <div class="letter-card">
         <div class="letter-paper" id="letter-paper" role="group" aria-label="Letter from Guillo" aria-live="polite"></div>
+        <div class="letter-photo">
+          <img src="assets/images/memory-photo.jpg" alt="A photo of Guillo and Smera together">
+        </div>
         <div class="letter-actions" id="letter-actions" hidden>
           <button class="btn btn-yes" type="button" data-response="yes">
             <span class="btn-mini-heart mh1" aria-hidden="true">
@@ -152,8 +161,14 @@
        ============================================================ -->
   <section id="clip5-stage" class="screen" aria-label="The answer" inert>
     <div class="video-wrap">
-      <video id="clip5-bg-blur" class="bg-blur" muted playsinline aria-hidden="true"></video>
-      <video id="clip5-main-video" class="main-video" playsinline></video>
+      <div class="video-layer is-front">
+        <video class="bg-blur" muted playsinline aria-hidden="true"></video>
+        <video class="main-video" playsinline></video>
+      </div>
+      <div class="video-layer">
+        <video class="bg-blur" muted playsinline aria-hidden="true"></video>
+        <video class="main-video" playsinline></video>
+      </div>
     </div>
 
     <div id="clip5-ending" class="clip5-ending" hidden>
@@ -163,7 +178,7 @@
         </svg>
       </div>
       <p class="clip5-ending-text">It&rsquo;s a date then. ❤️</p>
-      <button class="btn btn-back" type="button" data-back="letter" aria-label="Back to the letter">‹ Back to the letter</button>
+      <button class="btn btn-back" type="button" data-back="start" aria-label="Back to the beginning">↺ Back to the beginning</button>
     </div>
   </section>
 

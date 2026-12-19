@@ -12,6 +12,7 @@ const Responses = (() => {
   let letterStep;
   let interactiveScene;
   let clip5Stage;
+  let onRestart;
 
   // How long the heart + "is that a date?" message gets to breathe
   // before the epilogue (or its placeholder) takes over.
@@ -56,7 +57,8 @@ const Responses = (() => {
     activateStep(letterStep);
   }
 
-  function init() {
+  function init({ onRestart: restart } = {}) {
+    onRestart = restart;
     yesStep = document.getElementById('response-yes');
     letterStep = document.getElementById('letter-step');
     interactiveScene = document.getElementById('interactive-scene');
@@ -70,8 +72,14 @@ const Responses = (() => {
     });
 
     document.getElementById('app').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-back]');
-      if (btn) handleBack();
+      // "Back to the letter" (the placeholder, mid-story) rewinds one
+      // step; "Back to the beginning" (after the whole epilogue has
+      // played) restarts the experience from the start screen.
+      if (e.target.closest('[data-back="letter"]')) {
+        handleBack();
+      } else if (e.target.closest('[data-back="start"]') && onRestart) {
+        onRestart();
+      }
     });
   }
 

@@ -202,6 +202,21 @@ button:focus-visible {
   overflow: hidden;
 }
 
+/* Two layers take turns in front: while one plays, the other loads
+   the next clip out of sight, so the hand-off between clips is an
+   instant swap instead of a reload stutter. */
+.video-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.video-layer.is-front {
+  opacity: 1;
+  z-index: 1;
+}
+
 .bg-blur,
 .main-video {
   position: absolute;
@@ -537,6 +552,40 @@ button:focus-visible {
 }
 @keyframes line-in {
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* A little photo, taped on like a keepsake tucked into the corner
+   of the letter — a small square print peeking past the paper's
+   own edge, with a strip of washi tape holding it in place. */
+.letter-photo {
+  position: absolute;
+  top: -18px;
+  right: -8px;
+  width: 78px;
+  padding: 5px 5px 14px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.18), 0 2px 5px rgba(0,0,0,0.1);
+  transform: rotate(9deg);
+  z-index: 2;
+}
+.letter-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.letter-photo::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 40px;
+  height: 16px;
+  background: rgba(247, 179, 203, 0.6);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  transform: translateX(-50%) rotate(-5deg);
 }
 
 .letter-actions {
