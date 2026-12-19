@@ -2,9 +2,9 @@
 // The single response path: YES. Smera is always free to simply
 // close the page without answering — nothing here forces a choice.
 // Clicking YES shows a heart beat + a short line, then — a beat
-// later — hands off to clip 5 if it exists yet (full-bleed, like
-// the main film), or fades in a gentle "not filmed yet" placeholder
-// right there in the card if it doesn't.
+// later — hands off to the epilogue clips if they exist yet
+// (full-bleed, like the main film), or fades in a gentle
+// "not filmed yet" placeholder right there in the card if they don't.
 // ============================================================
 
 const Responses = (() => {
@@ -14,7 +14,7 @@ const Responses = (() => {
   let clip5Stage;
 
   // How long the heart + "is that a date?" message gets to breathe
-  // before clip 5 (or its placeholder) takes over.
+  // before the epilogue (or its placeholder) takes over.
   const REVEAL_DELAY_MS = 1800;
 
   function revealPlaceholder() {
@@ -25,12 +25,12 @@ const Responses = (() => {
     setTimeout(() => reveal.classList.add('is-visible'), REVEAL_DELAY_MS);
   }
 
-  function handOffToClip5(url) {
+  function handOffToClip5(urls) {
     setTimeout(() => {
       deactivateStep(yesStep);
       deactivateStep(interactiveScene);
       activateStep(clip5Stage);
-      Clip5.play(url);
+      Clip5.play(urls);
     }, REVEAL_DELAY_MS);
   }
 
@@ -38,9 +38,9 @@ const Responses = (() => {
     deactivateStep(letterStep);
     activateStep(yesStep);
 
-    const url = SITE_CONFIG.acceptanceVideo;
-    if (url) {
-      handOffToClip5(url);
+    const urls = SITE_CONFIG.acceptanceClips;
+    if (urls && urls.length) {
+      handOffToClip5(urls);
     } else {
       revealPlaceholder();
     }

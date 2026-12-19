@@ -1,13 +1,22 @@
 // ============================================================
-// Clip 5 — the answer. Plays only once Smera taps YES, full-bleed
-// like the main film: a synced blurred background + contained
-// foreground video, exactly like Sequencer, but for one clip with
-// no skip control (it must play through, uninterrupted) and a
-// quiet ending screen once it's run its course.
+// The epilogue — clip 5 (the answer), then clips 6A-6C, played
+// back-to-back once Smera taps YES. Full-bleed like the main film:
+// a synced blurred background + contained foreground video, the
+// same hand-off technique as Sequencer, but with no skip control
+// (each clip must play through, uninterrupted) and a quiet ending
+// screen once the whole run has finished.
+//
+// Unlike Sequencer, this does not warm the next clip's HTTP cache
+// ahead of time: each clip already loads two copies of itself (the
+// contained foreground + the blurred background), and layering a
+// third concurrent fetch for the next clip on top of that was
+// measured to make every hand-off slower, not faster.
 // ============================================================
 
 const Clip5 = (() => {
   let stage, bg, main, ending;
+  let queue = [];
+  let index = 0;
   let started = false;
 
   function showStuckFallback() {
@@ -29,11 +38,12 @@ const Clip5 = (() => {
     requestAnimationFrame(() => ending.classList.add('is-visible'));
   }
 
-  function play(url) {
-    if (started) return;
-    started = true;
-    ending.hidden = true;
-    ending.classList.remove('is-visible');
+  function loadClip(i) {
+    const url = queue[i];
+    if (!url) {
+      showEnding();
+      return;
+    }
 
     // On a repeat visit, the browser treats reassigning the same src
     // as a no-op rather than a fresh load, so readyState and
@@ -55,11 +65,28 @@ const Clip5 = (() => {
       main.addEventListener('loadeddata', tryPlay, { once: true });
     }
 
-    main.addEventListener('ended', showEnding, { once: true });
+    main.onerror = () => advance();
+  }
+
+  function advance() {
+    index += 1;
+    loadClip(index);
+  }
+
+  function play(urls) {
+    if (started) return;
+    started = true;
+    queue = urls;
+    index = 0;
+    ending.hidden = true;
+    ending.classList.remove('is-visible');
+    loadClip(0);
   }
 
   function reset() {
     started = false;
+    queue = [];
+    index = 0;
     main.pause();
     bg.pause();
     ending.hidden = true;
@@ -74,6 +101,7 @@ const Clip5 = (() => {
     main = document.getElementById('clip5-main-video');
     ending = document.getElementById('clip5-ending');
 
+    main.addEventListener('ended', advance);
     // If the blurred copy ever drifts, nudge it back in sync.
     main.addEventListener('timeupdate', () => {
       if (Math.abs(bg.currentTime - main.currentTime) > 0.35) {

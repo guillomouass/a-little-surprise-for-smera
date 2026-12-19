@@ -89,7 +89,13 @@ const Sequencer = (() => {
   function finish() {
     if (finished) return;
     finished = true;
-    main.onended = null;
+    main.removeEventListener('ended', advance);
+    // Skipping mid-clip must stop the download/playback outright —
+    // otherwise the hidden video keeps streaming and cycling through
+    // the remaining clips in the background, competing for bandwidth
+    // with whatever plays next (the interactive scene's own videos).
+    main.pause();
+    bg.pause();
     if (onFinished) onFinished();
   }
 

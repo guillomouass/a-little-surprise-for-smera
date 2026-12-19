@@ -18,14 +18,19 @@ const SITE_CONFIG = {
   frozenFrame: 'assets/images/final-frame.jpg',
 
   // -----------------------------------------------------------
-  // CLIP 5 — THE ACCEPTANCE VIDEO
+  // THE EPILOGUE — clip 5 (the answer) through clip 6C (the goodbye)
   // -----------------------------------------------------------
-  // Plays full-screen, like clips 1-4, but only once Smera clicks
-  // "YES, I'D LOVE TO! ❤️" — never automatically, never before.
-  // Set to `null` instead and the site falls back to a graceful
-  // "not filmed yet" placeholder in the response card, with no
-  // broken player and no missing-file error.
-  acceptanceVideo: 'assets/video/clip-5.mp4',
+  // Played back-to-back, full-screen, like clips 1-4, but only once
+  // Smera clicks "YES, I'D LOVE TO! ❤️" — never automatically, never
+  // before. Set to an empty array instead and the site falls back to
+  // a graceful "not filmed yet" placeholder in the response card,
+  // with no broken player and no missing-file error.
+  acceptanceClips: [
+    'assets/video/clip-5.mp4',
+    'assets/video/clip-6a.mp4',
+    'assets/video/clip-6b.mp4',
+    'assets/video/clip-6c.mp4',
+  ],
 
   // The invitation letter's text. Shown with a progressive
   // reveal once the envelope is opened.
