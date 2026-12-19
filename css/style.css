@@ -495,9 +495,16 @@ button:focus-visible {
 }
 
 /* ---- 2b. Letter ---- */
+/* The letter is the main thing to read here, so it gets the whole
+   screen to breathe in, centered rather than pinned to the bottom
+   like the envelope step. */
+#letter-step {
+  justify-content: center;
+}
+
 .letter-card {
-  width: min(92vw, 420px);
-  max-height: 72vh;
+  width: min(94vw, 440px);
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
 }
@@ -509,14 +516,14 @@ button:focus-visible {
 .letter-paper {
   background: linear-gradient(180deg, var(--cream), #fff);
   border-radius: 14px;
-  padding: 28px 24px;
+  padding: 30px 26px;
   box-shadow: var(--shadow-card);
   font-family: var(--font-display);
   color: var(--ink);
-  font-size: 1.02rem;
-  line-height: 1.65;
+  font-size: 1.12rem;
+  line-height: 1.7;
   overflow-y: auto;
-  max-height: 58vh;
+  max-height: 68vh;
   position: relative;
 }
 
@@ -559,10 +566,10 @@ button:focus-visible {
    own edge, with a strip of washi tape holding it in place. */
 .letter-photo {
   position: absolute;
-  top: -18px;
-  right: -8px;
-  width: 78px;
-  padding: 5px 5px 14px;
+  top: -22px;
+  right: -10px;
+  width: 100px;
+  padding: 6px 6px 16px;
   background: #fff;
   border-radius: 4px;
   box-shadow: 0 8px 18px rgba(0,0,0,0.18), 0 2px 5px rgba(0,0,0,0.1);
@@ -579,10 +586,10 @@ button:focus-visible {
 .letter-photo::before {
   content: '';
   position: absolute;
-  top: -9px;
+  top: -10px;
   left: 50%;
-  width: 40px;
-  height: 16px;
+  width: 48px;
+  height: 18px;
   background: rgba(247, 179, 203, 0.6);
   box-shadow: 0 1px 2px rgba(0,0,0,0.08);
   transform: translateX(-50%) rotate(-5deg);
